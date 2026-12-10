@@ -1,0 +1,33 @@
+# Keeps the Supabase Free-plan project from auto-pausing after ~7 days of
+# inactivity (it paused on 2026-11-17 and again before 2026-12-11, taking
+# login, saved data and payment confirmation down each time).
+#
+# Runs a tiny real database query every 3 days. Uses the public anon key,
+# which is already shipped in auth.js on the live site; RLS means the query
+# returns no rows, but it still counts as project activity.
+name: Supabase keep-alive
+
+on:
+  schedule:
+    - cron: "17 3 */3 * *"   # 03:17 UTC every 3rd day
+  workflow_dispatch:          # allow a manual run from the Actions tab
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      SUPA_URL: https://uymuivmktvtxmodblxie.supabase.co
+      SUPA_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InV5bXVpdm1rdHZ0eG1vZGJseGllIiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODEzMjk5NTYsImV4cCI6MjA5NjkwNTk1Nn0.7dsdrDmYR8R891_Cc68K75tUlmwi49KExGGQbBq3qmg
+    steps:
+      - name: Query database
+        run: |
+          code=$(curl -s -o body.txt -w '%{http_code}' --retry 3 --retry-delay 20 \
+            -H "apikey: $SUPA_ANON_KEY" -H "Authorization: Bearer $SUPA_ANON_KEY" \
+            "$SUPA_URL/rest/v1/companies?select=id&limit=1")
+          echo "Supabase responded HTTP $code"
+          if [ "$code" != "200" ]; then
+            echo "::error::Supabase did not answer normally (HTTP $code). The project may be paused - restore it at https://supabase.com/dashboard/project/uymuivmktvtxmodblxie"
+            head -c 300 body.txt
+            exit 1
+          fi
