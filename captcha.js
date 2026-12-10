@@ -20,7 +20,7 @@
  * afterwards (each token is single-use).
  */
 (function () {
-  var SITE_KEY = '';
+  var SITE_KEY = '6Ldhl0QuAAAAADnrwwjvCoUtNPfDL253iZ3sic2S'; // reCAPTCHA v2 checkbox, domain finosutra.com
 
   window.fsCaptchaOnload = function () {
     var els = document.querySelectorAll('.fs-captcha');
