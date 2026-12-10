@@ -104,6 +104,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text-primar
         <select id="cRole" name="role"><option value="">Select your role</option><option>Chartered Accountant</option><option>CFO / Finance Head</option><option>Finance Manager</option><option>Accountant</option><option>Student</option><option>Other</option></select>
       </div>
       <div class="field"><label for="cMsg">Message</label><textarea id="cMsg" name="message" placeholder="Tell us what you need, report an error, or ask a question..." required></textarea></div>
+      <div class="fs-captcha"></div>
       <button type="submit" class="btn" id="cBtn">Send message</button>
       <div id="formStatus" role="status"></div>
     </form>
@@ -114,6 +115,7 @@ body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text-primar
 <script>
 document.getElementById('contactForm').addEventListener('submit', function (e) {
   e.preventDefault();
+  if (window.fsCaptcha && !fsCaptcha.check(e.target)) return;
   var form = e.target, btn = document.getElementById('cBtn'), st = document.getElementById('formStatus');
   btn.disabled = true; btn.textContent = 'Sending...'; st.className = ''; st.style.display = 'none';
   fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'Accept': 'application/json' } })
@@ -127,9 +129,10 @@ document.getElementById('contactForm').addEventListener('submit', function (e) {
       st.textContent = 'Sorry, something went wrong. Please email us at hello@finosutra.com instead.';
       st.className = 'err';
     })
-    .finally(function () { btn.disabled = false; btn.textContent = 'Send message'; });
+    .finally(function () { btn.disabled = false; btn.textContent = 'Send message'; if (window.fsCaptcha) fsCaptcha.reset(form); });
 });
 </script>
+<script src="captcha.js?v=1"></script>
 <script src="nav.js?v=9"></script>
 <script src="footer.js?v=10"></script>
 </body>

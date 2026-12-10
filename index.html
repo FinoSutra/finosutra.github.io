@@ -625,9 +625,11 @@ function toggleBilling(){
             <select class="fs-select" name="role"><option value="">Select your role</option><option>Chartered Accountant</option><option>CFO / Finance Head</option><option>Finance Manager</option><option>Accountant</option><option>Student</option><option>Other</option></select>
           </div>
           <div class="fs-field"><label class="fs-label">Message</label><textarea class="fs-textarea" name="message" placeholder="Tell us what you need, ask a question, or request a demo..." required></textarea></div>
+          <div class="fs-captcha"></div>
           <button type="submit" class="fs-btn fs-btn-primary" style="width:100%;justify-content:center;">Send message &nbsp;<i class="fa-solid fa-paper-plane"></i></button>
         </form>
         <div id="formSuccess" style="display:none;margin-top:14px;padding:14px;background:var(--fs-ok-lt);border-radius:var(--fs-r);font-size:13px;color:#166534;text-align:center;"><i class="fa-solid fa-circle-check" style="margin-right:6px;"></i>Message sent! We'll get back to you within 1 business day.</div>
+        <div id="formError" role="alert" style="display:none;margin-top:14px;padding:14px;background:#FEF2F2;border-radius:var(--fs-r);font-size:13px;color:#991B1B;text-align:center;">Sorry, the message could not be sent. Please try again or email hello@finosutra.com.</div>
       </div>
     </div>
   </div>
@@ -640,6 +642,8 @@ function toggleBilling(){
 function handleFormSubmit(e) {
   e.preventDefault();
   var form = e.target;
+  if (window.fsCaptcha && !fsCaptcha.check(form)) return;
+  document.getElementById('formError').style.display = 'none';
   fetch(form.action, {
     method: 'POST',
     headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
@@ -649,11 +653,15 @@ function handleFormSubmit(e) {
     if (resp.ok) {
       form.reset();
       document.getElementById('formSuccess').style.display = 'block';
+    } else {
+      document.getElementById('formError').style.display = 'block';
     }
+    if (window.fsCaptcha) fsCaptcha.reset(form);
   })
   .catch(function() { form.submit(); });
 }
 </script>
+<script src="captcha.js?v=1"></script>
 <script src="nav.js?v=9"></script>
 <script src="footer.js?v=10"></script>
 <script>

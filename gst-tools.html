@@ -175,6 +175,7 @@
       <input type="text" name="_gotcha" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0;"/>
       <input type="hidden" name="product" id="notifyProduct"/>
       <input type="email" name="email" class="fs-input" placeholder="you@company.com" required style="margin-bottom:12px;"/>
+      <div class="fs-captcha"></div>
       <div style="display:flex;gap:10px;">
         <button type="submit" class="fs-btn fs-btn-primary" style="flex:1;justify-content:center;">Notify me</button>
         <button type="button" class="fs-btn fs-btn-secondary" onclick="closeNotify()" style="flex:1;justify-content:center;">Cancel</button>
@@ -185,13 +186,14 @@
   </div>
 </div>
 
+<script src="captcha.js?v=1"></script>
 <script src="nav.js?v=9"></script>
 <script src="footer.js?v=10"></script>
 <script>
 function gaEvent(n,p){if(typeof gtag==='function')gtag('event',n,p||{});}
 function notifyMe(product){document.getElementById('notifyProduct').value=product;document.getElementById('notifyProductName').textContent="We'll email you as soon as "+product+" is ready.";document.getElementById('notifyModal').style.display='flex';gaEvent('waitlist_open',{product_name:product});}
 function closeNotify(){document.getElementById('notifyModal').style.display='none';document.getElementById('notifySuccess').style.display='none';document.getElementById('notifyFailMsg').style.display='none';}
-function handleNotify(e){e.preventDefault();var form=e.target,btn=form.querySelector('button[type="submit"]'),pname=document.getElementById('notifyProduct').value;btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i>';btn.disabled=true;document.getElementById('notifyFailMsg').style.display='none';fetch(form.action,{method:'POST',body:new FormData(form),headers:{'Accept':'application/json'}}).then(function(res){if(!res.ok)throw new Error('submit failed');document.getElementById('notifySuccess').style.display='block';form.reset();gaEvent('waitlist_signup',{product_name:pname});setTimeout(closeNotify,2500);}).catch(function(){btn.innerHTML='Notify me';btn.disabled=false;document.getElementById('notifyFailMsg').style.display='block';});}
+function handleNotify(e){e.preventDefault();if(window.fsCaptcha&&!fsCaptcha.check(e.target))return;var form=e.target,btn=form.querySelector('button[type="submit"]'),pname=document.getElementById('notifyProduct').value;btn.innerHTML='<i class="fa-solid fa-spinner fa-spin"></i>';btn.disabled=true;document.getElementById('notifyFailMsg').style.display='none';fetch(form.action,{method:'POST',body:new FormData(form),headers:{'Accept':'application/json'}}).then(function(res){if(!res.ok)throw new Error('submit failed');document.getElementById('notifySuccess').style.display='block';form.reset();if(window.fsCaptcha)fsCaptcha.reset(form);gaEvent('waitlist_signup',{product_name:pname});setTimeout(closeNotify,2500);}).catch(function(){btn.innerHTML='Notify me';btn.disabled=false;if(window.fsCaptcha)fsCaptcha.reset(form);document.getElementById('notifyFailMsg').style.display='block';});}
 document.getElementById('notifyModal').onclick=function(e){if(e.target===this)closeNotify();};
 </script>
 </body>
